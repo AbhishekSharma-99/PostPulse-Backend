@@ -97,5 +97,6 @@ jobs:
           script: |
             cd ~/postpulse
             docker compose pull app
+            docker compose up -d postgres
             docker compose up -d --no-deps app
             docker image prune -f
