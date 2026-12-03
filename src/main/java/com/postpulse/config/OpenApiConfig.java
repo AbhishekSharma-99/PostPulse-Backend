@@ -87,7 +87,7 @@ public class OpenApiConfig {
                 )
 
                 .addSchemas("ProblemDetails", new ObjectSchema()
-                        .addProperty("type", new StringSchema().example(BASE_URL + "/PostPulse-Backend/docs/errors.md#validation-failed"))
+                        .addProperty("type", new StringSchema().example(BASE_URL + "/PostPulse-Backend/docs/Errors.md#validation-failed"))
                         .addProperty("title", new StringSchema().example("Validation Failed"))
                         .addProperty("status", new IntegerSchema().example(400))
                         .addProperty("detail", new StringSchema().example("One or more fields failed validation."))

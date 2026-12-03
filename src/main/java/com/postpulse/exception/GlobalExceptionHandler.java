@@ -29,7 +29,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     // This is the base URI for your custom error documentation
     private static final String ERROR_TYPE_BASE =
-            "https://github.com/AbhishekSharma-99/PostPulse-Backend/docs/errors.md#";
+            "https://github.com/AbhishekSharma-99/PostPulse-Backend/docs/Errors.md#";
 
     // ─── Domain Exceptions ────────────────────────────────────────────────────
 

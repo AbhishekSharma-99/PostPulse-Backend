@@ -13,7 +13,7 @@ import java.lang.annotation.*;
 @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Invalid request data",
                 content = @Content(
-                        mediaType = "application/json",
+                        mediaType = "application/problem+json",
                         schema = @Schema(ref = "#/components/schemas/ProblemDetails"),
                         examples = @ExampleObject(
                                 name = "ValidationFailed",
@@ -34,7 +34,7 @@ import java.lang.annotation.*;
 
         @ApiResponse(responseCode = "401", description = "Authentication required",
                 content = @Content(
-                        mediaType = "application/json",
+                        mediaType = "application/problem+json",
                         schema = @Schema(ref = "#/components/schemas/ProblemDetails"),
                         examples = @ExampleObject(
                                 name = "Unauthorized",
@@ -54,14 +54,14 @@ import java.lang.annotation.*;
 
         @ApiResponse(responseCode = "403", description = "Insufficient permissions",
                 content = @Content(
-                        mediaType = "application/json",
+                        mediaType = "application/problem+json",
                         schema = @Schema(ref = "#/components/schemas/ProblemDetails"),
                         examples = @ExampleObject(
                                 name = "Forbidden",
                                 summary = "Insufficient permissions",
                                 value = """
                                         {
-                                          "type": "https://github.com/AbhishekSharma-99/PostPulse-Backend/blob/main/docs/Errors.md#forbidden",
+                                          "type": "https://github.com/AbhishekSharma-99/PostPulse-Backend/blob/main/docs/Errors.md#access-denied",
                                           "title": "Forbidden",
                                           "status": 403,
                                           "detail": "You do not have permission to perform this action.",
@@ -74,14 +74,14 @@ import java.lang.annotation.*;
 
         @ApiResponse(responseCode = "404", description = "Resource not found",
                 content = @Content(
-                        mediaType = "application/json",
+                        mediaType = "application/problem+json",
                         schema = @Schema(ref = "#/components/schemas/ProblemDetails"),
                         examples = @ExampleObject(
                                 name = "NotFound",
                                 summary = "Resource not found",
                                 value = """
                                         {
-                                          "type": "https://github.com/AbhishekSharma-99/PostPulse-Backend/blob/main/docs/Errors.md#not-found",
+                                          "type": "https://github.com/AbhishekSharma-99/PostPulse-Backend/blob/main/docs/Errors.md#resource-not-found",
                                           "title": "Not Found",
                                           "status": 404,
                                           "detail": "Post with id 99 was not found.",
@@ -94,7 +94,7 @@ import java.lang.annotation.*;
 
         @ApiResponse(responseCode = "500", description = "Internal server error",
                 content = @Content(
-                        mediaType = "application/json",
+                        mediaType = "application/problem+json",
                         schema = @Schema(ref = "#/components/schemas/ProblemDetails"),
                         examples = @ExampleObject(
                                 name = "InternalServerError",
@@ -114,7 +114,7 @@ import java.lang.annotation.*;
 
         @ApiResponse(responseCode = "409", description = "Conflict — duplicate resource",
                 content = @Content(
-                        mediaType = "application/json",
+                        mediaType = "application/problem+json",
                         schema = @Schema(ref = "#/components/schemas/ProblemDetails"),
                         examples = @ExampleObject(
                                 name = "Conflict",
