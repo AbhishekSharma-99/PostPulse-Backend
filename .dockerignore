@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+target
+.env
+ai-context
+docs
+*.md
+Dockerfile
+docker-compose*.yml
+mvnw
+mvnw.cmd
+.mvn
