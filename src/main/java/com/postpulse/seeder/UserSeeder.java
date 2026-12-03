@@ -44,13 +44,16 @@ public class UserSeeder {
                         "ROLE_USER missing — check V1 migration"
                 ));
 
-        String encoded = passwordEncoder.encode("password@123");
+        // Dev-profile demo accounts only. Never used outside the "dev" profile.
+        String adminPassword = passwordEncoder.encode("Admin#2026");
+        String priyaPassword = passwordEncoder.encode("Priya#2026");
+        String rohanPassword = passwordEncoder.encode("Rohan#2026");
 
         return userRepository.saveAll(
                 List.of(
-                    buildUser("Abhishek Sharma", "abhishek", "abhishek@postpulse.com", encoded, new HashSet<>(Set.of(adminRole, userRole))),
-                    buildUser("Priya Mehta",     "priya",    "priya@postpulse.com",    encoded, new HashSet<>(Set.of(userRole))),
-                    buildUser("Rohan Verma",     "rohan",    "rohan@postpulse.com",    encoded, new HashSet<>(Set.of(userRole)))
+                    buildUser("Abhishek Sharma", "abhishek", "abhishek@postpulse.com", adminPassword, new HashSet<>(Set.of(adminRole, userRole))),
+                    buildUser("Priya Mehta",     "priya",    "priya@postpulse.com",    priyaPassword, new HashSet<>(Set.of(userRole))),
+                    buildUser("Rohan Verma",     "rohan",    "rohan@postpulse.com",    rohanPassword, new HashSet<>(Set.of(userRole)))
                 )
         );
     }
