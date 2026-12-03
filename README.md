@@ -1,6 +1,6 @@
 # PostPulse Backend
 
-![Build Status](https://github.com/AbhishekSharma-99/PostPulse-Backend/actions/workflows/ci-cd.yml/badge.svg) ![Java Version](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen) ![MySQL](https://img.shields.io/badge/Database-MySQL-blue) ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED) ![JaCoCo Coverage](.github/badges/jacoco.svg) ![Status](https://img.shields.io/badge/Status-Active-success)
+![Build Status](https://github.com/AbhishekSharma-99/PostPulse-Backend/actions/workflows/ci-cd.yml/badge.svg) ![Java Version](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen) ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791) ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED) ![JaCoCo Coverage](.github/badges/jacoco.svg) ![Status](https://img.shields.io/badge/Status-Active-success)
 
 A RESTful editorial API built with **Java 21 and Spring Boot 3**, designed to demonstrate backend engineering fundamentals in a real-world context — secure authentication, layered architecture, database migration management, comprehensive unit and integration testing, and a fully containerized CI/CD pipeline.
 
@@ -18,7 +18,7 @@ The API enforces a **three-tier editorial access model**:
 |---------------|---------------------------------------------------------------|
 | Language      | Java 21                                                       |
 | Framework     | Spring Boot 3, Spring Security, Spring Data JPA               |
-| Database      | MySQL 8.0                                                     |
+| Database      | PostgreSQL 16                                                 |
 | Migrations    | Flyway                                                        |
 | Auth          | JWT (jjwt 0.13, signature verification via parseSignedClaims) |
 | Mapping       | ModelMapper                                                   |
@@ -56,14 +56,14 @@ The API enforces a **three-tier editorial access model**:
 - **Ownership Enforcement** — Comment update/delete validates that the requesting user owns the comment; Admin can bypass ownership checks; logic centralized in the service layer
 - **Structured Logging** — SLF4J `log.info` at all create/update/delete boundaries; `log.debug` on token generation/validation; `log.warn` on all JWT exception branches
 - **Swagger UI** — Interactive API documentation at `/swagger-ui/index.html`; reusable `@CommonApiResponses` annotation documents standard error shapes on all endpoints
-- **Dockerized** — Single `docker-compose up` starts the entire stack; MySQL healthcheck prevents app startup race
+- **Dockerized** — Single `docker-compose up` starts the entire stack; PostgreSQL healthcheck prevents app startup race
 
 ---
 
 ## Architecture
 
 ```text
-Request → JwtAuthenticationFilter → Controller → Service → Repository → MySQL
+Request → JwtAuthenticationFilter → Controller → Service → Repository → PostgreSQL
                 ↑
          SecurityConfig (role-based endpoint protection)
 ```
@@ -98,9 +98,9 @@ Schema is managed entirely by Flyway. On startup, Flyway runs any pending migrat
 
 ```text
 resources/db/migration/
-├── V1__Initial_Schema.sql                      — creates all tables, seeds ROLE_ADMIN and ROLE_USER
-├── V2__Categories_and_Posts.sql                — seeds demo categories and posts
-└── V3__Comments_and_Final_Constraints.sql      — seeds demo comments and enforces final constraints
+├── V1__Initial_Schema.sql                      — creates users/roles tables, seeds ROLE_ADMIN and ROLE_USER
+├── V2__Categories_and_Posts.sql                — creates categories/posts tables and their indexes
+└── V3__Comments_and_Final_Constraints.sql      — creates comments table and its indexes
 ```
 
 Hibernate is configured with `ddl-auto=validate` — it verifies entity-to-table mapping at startup but never touches the schema itself.
@@ -112,7 +112,7 @@ Hibernate is configured with `ddl-auto=validate` — it verifies entity-to-table
 ### Prerequisites
 
 - Docker and Docker Compose, **or**
-- Java 21 and MySQL 8.0 running locally
+- Java 21 and PostgreSQL 16 running locally
 
 ---
 
@@ -128,15 +128,15 @@ cp .env.example .env
 docker-compose up -d
 ```
 
-The API starts at `http://localhost:8080`. Flyway runs migrations automatically — the database is fully seeded on first startup. The MySQL healthcheck in `docker-compose.yml` ensures the app container waits for MySQL to be fully ready before starting.
+The API starts at `http://localhost:8080`. Flyway runs migrations automatically — the database is fully seeded on first startup. The PostgreSQL healthcheck in `docker-compose.yml` ensures the app container waits for PostgreSQL to be fully ready before starting.
 
 ---
 
 ### Option 2: Local Development
 
-1. Ensure MySQL 8.0 is running and create a database named `postpulse`
+1. Ensure PostgreSQL 16 is running and create a database named `postpulse`
 2. Copy `.env.example` to `.env` and fill in your local credentials
-3. Update `SPRING_DATASOURCE_URL` to use `localhost` instead of `mysql`
+3. Update `SPRING_DATASOURCE_URL` to use `localhost` instead of `postgres`
 
 ```bash
 mvn clean install
@@ -152,14 +152,13 @@ The `dev` profile activates the `DemoDataSeeder`, which seeds users, categories,
 Copy `.env.example` to `.env` and fill in your values. Never commit `.env` — it is already in `.gitignore`.
 
 ```env
-# MySQL container configuration (used by Docker Compose)
-MYSQL_ROOT_PASSWORD=your_root_password
-MYSQL_DATABASE=postpulse
-MYSQL_USER=your_db_user
-MYSQL_PASSWORD=your_db_password
+# PostgreSQL container configuration (used by Docker Compose)
+POSTGRES_DB=postpulse
+POSTGRES_USER=your_db_user
+POSTGRES_PASSWORD=your_db_password
 
 # Spring Boot datasource
-SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/postpulse
+SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/postpulse
 SPRING_DATASOURCE_USERNAME=your_db_user
 SPRING_DATASOURCE_PASSWORD=your_db_password
 
@@ -168,7 +167,7 @@ JWT_SECRET_KEY=your_minimum_32_character_secret_key_here
 JWT_EXPIRATION_MILLISECONDS=604800000
 ```
 
-> `SPRING_DATASOURCE_URL` uses `mysql` as the hostname — this is the Docker Compose service name. For local development without Docker, change it to `localhost`.
+> `SPRING_DATASOURCE_URL` uses `postgres` as the hostname — this is the Docker Compose service name. For local development without Docker, change it to `localhost`.
 
 > Fallback defaults exist in `application.properties` and `application-dev.properties` so the app starts without a `.env` file in local development. In production, these are overridden by real secrets supplied through environment variables in the CI pipeline.
 
@@ -180,13 +179,13 @@ The `DemoDataSeeder` (activated under the `dev` profile) seeds the following acc
 
 | Username       | Email                    | Role         | Password       | Permissions                                            |
 |----------------|--------------------------|--------------|----------------|--------------------------------------------------------|
-| `abhishek_dev` | `abhishek@postpulse.com` | ADMIN + USER | `Password@123` | Full control — manage posts, categories, and comments  |
-| `priya_writes` | `priya@postpulse.com`    | USER         | `Password@123` | Comment only — create, update, and delete own comments |
-| `rohan_tech`   | `rohan@postpulse.com`    | USER         | `Password@123` | Comment only — create, update, and delete own comments |
+| `abhishek` | `abhishek@postpulse.com` | ADMIN + USER | `password@123` | Full control — manage posts, categories, and comments  |
+| `priya`    | `priya@postpulse.com`    | USER         | `password@123` | Comment only — create, update, and delete own comments |
+| `rohan`    | `rohan@postpulse.com`    | USER         | `password@123` | Comment only — create, update, and delete own comments |
 
 Use the `/api/v1/auth/login` endpoint to obtain a JWT, then click **Authorize** in Swagger UI and paste the token.
 
-> `priya_writes` and `rohan_tech` hold the `USER` role and are restricted to commenting. Attempts to create, update, or delete posts or categories will return `403 Forbidden`. Only `abhishek_dev` (ADMIN) can manage editorial content.
+> `priya` and `rohan` hold the `USER` role and are restricted to commenting. Attempts to create, update, or delete posts or categories will return `403 Forbidden`. Only `abhishek` (ADMIN) can manage editorial content.
 
 ---
 
@@ -297,9 +296,9 @@ src/main/java/com/postpulse/
             varchar_255 username
             varchar_255 email
             varchar_255 password
-            tinyint_1 enabled
-            datetime created_at
-            datetime updated_at
+            boolean enabled
+            timestamp created_at
+            timestamp updated_at
         }
 
         roles {
@@ -316,8 +315,8 @@ src/main/java/com/postpulse/
             bigint id PK
             varchar_100 name
             varchar_500 description
-            datetime created_at
-            datetime updated_at
+            timestamp created_at
+            timestamp updated_at
         }
 
         posts {
@@ -328,8 +327,8 @@ src/main/java/com/postpulse/
             varchar_255 slug
             bigint user_id FK
             bigint category_id FK
-            datetime created_at
-            datetime updated_at
+            timestamp created_at
+            timestamp updated_at
         }
 
         comments {
@@ -337,8 +336,8 @@ src/main/java/com/postpulse/
             text body
             bigint user_id FK
             bigint post_id FK
-            datetime created_at
-            datetime updated_at
+            timestamp created_at
+            timestamp updated_at
         }
 
         users ||--o{ posts : "creates"
