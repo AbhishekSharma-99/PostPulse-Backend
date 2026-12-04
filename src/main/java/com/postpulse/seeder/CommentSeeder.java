@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
-@Profile("dev")
+@Profile({"dev", "prod"})
 public class CommentSeeder {
 
     private final CommentRepository commentRepository;

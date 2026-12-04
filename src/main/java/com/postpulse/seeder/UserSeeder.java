@@ -6,6 +6,7 @@ import com.postpulse.exception.BlogAPIException;
 import com.postpulse.repository.RoleRepository;
 import com.postpulse.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,20 +17,23 @@ import java.util.List;
 import java.util.Set;
 
 @Component
-@Profile("dev")
+@Profile({"dev", "prod"})
 @Slf4j
 public class UserSeeder {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final String demoAdminPassword;
 
     public UserSeeder(UserRepository userRepository,
                       RoleRepository roleRepository,
-                      PasswordEncoder passwordEncoder) {
+                      PasswordEncoder passwordEncoder,
+                      @Value("${app.demo.admin-password:Admin#2026}") String demoAdminPassword) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.demoAdminPassword = demoAdminPassword;
     }
 
     List<User> seed() {
@@ -44,8 +48,8 @@ public class UserSeeder {
                         "ROLE_USER missing — check V1 migration"
                 ));
 
-        // Dev-profile demo accounts only. Never used outside the "dev" profile.
-        String adminPassword = passwordEncoder.encode("Admin#2026");
+        // Demo accounts only; active only when seeding is enabled.
+        String adminPassword = passwordEncoder.encode(demoAdminPassword);
         String priyaPassword = passwordEncoder.encode("Priya#2026");
         String rohanPassword = passwordEncoder.encode("Rohan#2026");
 

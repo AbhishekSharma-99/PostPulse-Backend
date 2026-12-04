@@ -16,8 +16,8 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-@Profile("dev")
-@ConditionalOnProperty(value = "app.seed-data.enabled", havingValue = "true", matchIfMissing = true)
+@Profile({"dev", "prod"})
+@ConditionalOnProperty(value = "app.seed-data.enabled", havingValue = "true", matchIfMissing = false)
 @Slf4j
 public class DemoDataSeeder implements CommandLineRunner, Ordered {
 
