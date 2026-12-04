@@ -22,7 +22,9 @@ Copy `.env.example` to `.env` and set the values.
 | `JWT_SECRET_KEY` | Base64 HMAC secret, 32+ bytes decoded | output of `openssl rand -base64 32` |
 | `JWT_EXPIRATION_MILLISECONDS` | Token lifetime in ms | `604800000` |
 | `DOCKERHUB_USERNAME` | Image namespace in `docker-compose.yml` | your Docker Hub username |
-| `SPRING_PROFILES_ACTIVE` | Active profile; `dev` enables the demo seeder, `prod` loads the production datasource | `dev` locally, `prod` in production (required) |
+| `SPRING_PROFILES_ACTIVE` | Active profile; `dev` loads dev config (seeding on by default), `prod` loads the production datasource | `dev` locally, `prod` in production (required) |
+| `APP_SEED_DATA_ENABLED` | Opt-in demo seeding (dev default `true`, prod default `false`) | `true` / `false` |
+| `APP_DEMO_ADMIN_PASSWORD` | Override the seeded admin password | `Admin#2026` default |
 
 `SPRING_DATASOURCE_URL` uses the Compose service name `postgres` as host. For a native PostgreSQL install, the `dev` profile falls back to `localhost` when the variable is not set.
 
@@ -33,6 +35,8 @@ openssl rand -base64 32
 ```
 
 Docker Compose reads `.env` automatically. `./mvnw spring-boot:run` does not: export the `SPRING_DATASOURCE_*` variables or use the `dev` defaults (`user_postgres` / `password`).
+
+Production and Railway setup is covered in [Deployment](Deployment.md).
 
 ## Docker path (recommended)
 
@@ -118,7 +122,7 @@ Status: untested. To be verified by the maintainer.
 | `FlywayValidateException: Migration checksum mismatch` | An applied migration file was edited | Restore the file, or add a new migration instead of editing an old one |
 | `Schema-validation: missing table` at startup | Entities and migrations disagree, `ddl-auto=validate` | Align the entity or add a migration; do not switch to `update` |
 | Login fails with a decode or weak-key error | `JWT_SECRET_KEY` is not valid Base64 or decodes to under 32 bytes | Generate one with `openssl rand -base64 32` |
-| Demo credentials do not exist after startup | The `dev` profile is not active, so the seeder did not run | Start with `SPRING_PROFILES_ACTIVE=dev` |
+| Demo credentials do not exist after startup | Seeding is disabled, or the database already contains users | Set `APP_SEED_DATA_ENABLED=true` (dev default) and start with `SPRING_PROFILES_ACTIVE=dev`; seeding skips when users already exist |
 | App exits while Postgres is starting | No healthcheck or no `depends_on` condition | Use the provided healthcheck and `condition: service_healthy` (already set) |
 | `port is already allocated` on 5432 or 8080 | Another service owns the port | Stop it, or change the published port in `docker-compose.yml` |
 | `DOCKERHUB_USERNAME` warning and blank image name | Variable missing from `.env` | Set `DOCKERHUB_USERNAME` in `.env` |

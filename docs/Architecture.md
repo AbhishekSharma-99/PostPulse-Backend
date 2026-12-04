@@ -47,7 +47,7 @@ src/main/java/com/postpulse/
   security/     JwtTokenProvider, JwtAuthenticationFilter, CustomUserDetails, entry point
   exception/    GlobalExceptionHandler, BlogAPIException, ResourceNotFoundException
   annotation/   CommonApiResponses
-  seeder/       DemoDataSeeder and sub-seeders (dev profile only)
+  seeder/       DemoDataSeeder and sub-seeders (gated by app.seed-data.enabled)
   utils/        AppConstants, SecurityUtils, SlugUtils
 ```
 
@@ -90,8 +90,10 @@ Flyway runs at startup before the app accepts traffic. Hibernate is `ddl-auto=va
 
 | Profile | Datasource | Seed data | Notes |
 |---|---|---|---|
-| `dev` | `SPRING_DATASOURCE_URL` or `localhost:5432/postpulse` | `DemoDataSeeder` | SQL and security logging on |
-| `prod` | `SPRING_DATASOURCE_*` env vars | none | quiet logging, `validate` |
+| `dev` | `SPRING_DATASOURCE_URL` or `localhost:5432/postpulse` | on by default (`app.seed-data.enabled`) | SQL and security logging on |
+| `prod` | `SPRING_DATASOURCE_*` env vars | off by default; set `app.seed-data.enabled=true` to opt in | quiet logging, `validate` |
 | `test` | H2 in-memory | none | Flyway disabled, `create-drop`, dummy JWT secret |
+
+Both `dev` and `prod` register the seeder components; `app.seed-data.enabled` gates execution.
 
 Rationale for the main choices is in [Decisions.md](Decisions.md).

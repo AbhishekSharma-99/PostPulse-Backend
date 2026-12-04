@@ -8,8 +8,15 @@
 
 A RESTful editorial API on Java 21 and Spring Boot 3. It uses JWT authentication, a three-tier access model, Flyway-managed PostgreSQL 16, a strict layered architecture, and a containerized CI/CD pipeline.
 
+## Live Demo
+
+🔗 **Live API**: https://postpulse-backend-production.up.railway.app/swagger-ui/index.html
+
+Try it with the [demo credentials](#demo-credentials) — no local setup required.
+
 ## Contents
 
+- [Live Demo](#live-demo)
 - [Quick Start](#quick-start)
 - [Demo Credentials](#demo-credentials)
 - [API](#api)
@@ -33,7 +40,7 @@ Open http://localhost:8080/swagger-ui/index.html. Flyway applies V1-V3 on startu
 
 ## Demo Credentials
 
-Seeded only under the `dev` profile. Each account has its own password.
+Seeded only when `app.seed-data.enabled=true` (on by default under `dev`, off under `prod`). The admin password can be overridden with `APP_DEMO_ADMIN_PASSWORD`.
 
 | Username | Email | Role | Password |
 |---|---|---|---|
@@ -66,7 +73,7 @@ Public read covers `GET` on `/api/v1/posts/**` and `/api/v1/categories/**`. Comm
 - Comment ownership is enforced in `CommentServiceImpl`, not only on the HTTP path ([Decisions](docs/Decisions.md)).
 - Slugs regenerate on title change with a collision suffix ([Decisions](docs/Decisions.md)).
 - `JpaAuditingConfig` is standalone so `@WebMvcTest` slices do not initialize JPA ([Challenges](docs/Challenges.md)).
-- Demo data is seeded only under `dev`, behind `app.seed-data.enabled`.
+- Demo data is opt-in via `app.seed-data.enabled`: on by default under `dev`, off under `prod`.
 
 ## Documentation
 
@@ -77,6 +84,7 @@ Public read covers `GET` on `/api/v1/posts/**` and `/api/v1/categories/**`. Comm
 - [Testing](docs/Testing.md)
 - [Error Reference](docs/Errors.md)
 - [Local Development](docs/Local-Development.md)
+- [Deployment](docs/Deployment.md)
 
 ## CI/CD
 
