@@ -1,0 +1,85 @@
+name: Deploy
+
+# Runs only after the "Build" workflow completes. workflow_run always executes
+# the version of this file on the default branch, so edits to it are not
+# exercised on a PR until merged.
+on:
+  workflow_run:
+    workflows: [ "Build" ]
+    types: [ completed ]
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+# Never run two deploys at once; let the in-flight one finish.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  docker:
+    name: Docker Build & Push
+    # Success only, push events only (blocks fork PRs whose head branch is
+    # also named "main"), main only.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/postpulse-backend
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      # Build the exact commit that passed tests, not the tip of main.
+      - name: Checkout tested commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.event.workflow_run.head_sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  railway:
+    name: Redeploy on Railway
+    needs: docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}   # needs no GitHub token access
+    steps:
+      # Railway does not auto-deploy on a registry push; redeploy re-pulls :latest.
+      # CLI version is pinned (npm release older than 14 days). Bump manually.
+      - name: Show pushed image digest
+        run: >-
+          echo "Pushed image digest: ${{ needs.docker.outputs.digest }}"
+
+      - name: Redeploy service
+        run: npx --yes @railway/cli@5.75.0 redeploy --service postpulse-backend --yes
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}

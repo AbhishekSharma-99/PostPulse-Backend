@@ -22,7 +22,7 @@ Copy `.env.example` to `.env` and set the values.
 | `JWT_SECRET_KEY` | Base64 HMAC secret, 32+ bytes decoded | output of `openssl rand -base64 32` |
 | `JWT_EXPIRATION_MILLISECONDS` | Token lifetime in ms | `604800000` |
 | `DOCKERHUB_USERNAME` | Image namespace in `docker-compose.yml` | your Docker Hub username |
-| `SPRING_PROFILES_ACTIVE` | Local profile; `dev` enables the demo seeder | `dev` locally, unset in production |
+| `SPRING_PROFILES_ACTIVE` | Active profile; `dev` enables the demo seeder, `prod` loads the production datasource | `dev` locally, `prod` in production (required) |
 
 `SPRING_DATASOURCE_URL` uses the Compose service name `postgres` as host. For a native PostgreSQL install, the `dev` profile falls back to `localhost` when the variable is not set.
 

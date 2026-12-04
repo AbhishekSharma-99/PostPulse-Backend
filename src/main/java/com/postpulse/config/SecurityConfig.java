@@ -61,7 +61,10 @@ public class SecurityConfig {
                         // 3. Public read access for posts and categories
                         .requestMatchers(HttpMethod.GET, POSTS_ENDPOINT, CATEGORIES_ENDPOINT).permitAll()
 
-                        // 4. Everything else requires a valid JWT
+                        // 4. Platform health probe (Railway health check)
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+
+                        // 5. Everything else requires a valid JWT
                         .anyRequest().authenticated()
                 )
 

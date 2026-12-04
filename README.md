@@ -1,6 +1,6 @@
 # PostPulse Backend
 
-![Build](https://github.com/AbhishekSharma-99/PostPulse-Backend/actions/workflows/ci-cd.yml/badge.svg)
+![Build](https://github.com/AbhishekSharma-99/PostPulse-Backend/actions/workflows/build.yaml/badge.svg?branch=main)
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-brightgreen)
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL%2016-336791)
@@ -80,6 +80,6 @@ Public read covers `GET` on `/api/v1/posts/**` and `/api/v1/categories/**`. Comm
 
 ## CI/CD
 
-GitHub Actions runs `mvn clean verify` with a JaCoCo 75% gate, then builds and pushes the image to Docker Hub on `main`. See [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml).
+GitHub Actions runs `mvn clean verify` in the `Build` workflow with a JaCoCo 75% instruction-coverage gate and publishes the coverage badge. Once `Build` succeeds on `main`, the `Deploy` workflow builds and pushes the image to Docker Hub and redeploys it on Railway. See [`.github/workflows/build.yaml`](.github/workflows/build.yaml) and [`.github/workflows/deploy.yaml`](.github/workflows/deploy.yaml).
 
 Maintained by [Abhishek Sharma](https://github.com/AbhishekSharma-99)
